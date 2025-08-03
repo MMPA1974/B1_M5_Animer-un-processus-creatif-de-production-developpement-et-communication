@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parcours Interactif - B1_M5.Animer un processus créatif de production, développement et communication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Creative Amber (Deep Slate, Amber Accent, Light Text) -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* slate-900 */
+        }
+        .pathway-item, .main-application-tab, .workshop-tab, .scenario-select-btn {
+            transition: all 0.3s ease;
+        }
+        .pathway-item.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(245 158 11 / 0.1), 0 4px 6px -4px rgb(245 158 11 / 0.1);
+        }
+        .details-section, .main-application-content, .workshop-content {
+            display: none;
+            transition: all 0.5s ease-in-out;
+        }
+        .details-section.show, .main-application-content.active, .workshop-content.active {
+            display: block;
+        }
+        .quiz-option.correct {
+            background-color: #f59e0b; /* amber-500 */
+            color: #0f172a;
+            border-color: #d97706;
+        }
+        .quiz-option.incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            border-color: #dc2626;
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .scenario-select-btn.active {
+            background-color: #d97706;
+            color: white;
+        }
+        .crazy8-input:disabled {
+            background-color: #334155;
+        }
+    </style>
+</head>
+<body class="text-gray-300">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-12">
+            <p class="font-bold text-amber-400">Bloc 1 : Animer un processus de problématisation et d’idéation</p>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-100 mt-2">B1_M5 : Animer un processus créatif de production, développement et communication</h1>
+            <p class="mt-4 max-w-3xl mx-auto text-gray-400">
+                Ce module vous guide à travers les étapes du Design Thinking, de la naissance d'une idée à sa concrétisation, en vous apprenant à animer des ateliers créatifs et à communiquer efficacement vos concepts.
+            </p>
+        </header>
+
+        <!-- Learning Section -->
+        <main>
+            <h2 class="text-2xl font-bold text-center text-amber-400 mb-8">Phase 1 : Acquisition des Connaissances</h2>
+            <div id="pathway-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Pathway cards injected by JS -->
+            </div>
+            <div id="details-container" class="mt-10">
+                <!-- Details sections injected by JS -->
+            </div>
+        </main>
+
+        <!-- Application Section -->
+        <section id="application-section" class="mt-20">
+            <h2 class="text-2xl font-bold text-center text-amber-400 mb-8">Phase 2 : Mise en Application</h2>
+            <div class="bg-slate-800/50 rounded-lg shadow-inner">
+                <!-- Main Tabs -->
+                <div class="border-b border-slate-700 flex flex-wrap">
+                    <button class="main-application-tab active p-4 font-bold text-gray-300 border-b-2 border-amber-500" data-tab="application-tab-1">🛠️ Ateliers Pratiques</button>
+                    <button class="main-application-tab p-4 font-bold text-gray-400 hover:text-gray-200 border-b-2 border-transparent" data-tab="application-tab-2">🤔 Mise en Situation</button>
+                    <button class="main-application-tab p-4 font-bold text-gray-400 hover:text-gray-200 border-b-2 border-transparent" data-tab="application-tab-3">🎓 Test Final</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-4 sm:p-8">
+                    <!-- Tab 1: Workshops -->
+                    <div id="application-tab-1" class="main-application-content active">
+                        <div class="border-b border-slate-700 flex">
+                            <button class="workshop-tab active p-4 font-bold text-gray-300 border-b-2 border-amber-500" data-tab="workshop-1">Exercice 1 : Crazy 8s</button>
+                            <button class="workshop-tab p-4 font-bold text-gray-400 hover:text-gray-200 border-b-2 border-transparent" data-tab="workshop-2">Exercice 2 : Choix du Prototype</button>
+                        </div>
+                        <div class="p-4 sm:p-8">
+                            <div id="workshop-1" class="workshop-content active">
+                                <h3 class="text-xl font-semibold text-gray-100 mb-2">Atelier d'idéation : "Crazy 8s"</h3>
+                                <p class="text-gray-400 mb-4">La problématique est : "Comment améliorer les trajets quotidiens en transports en commun ?". Vous avez <span id="crazy8-timer" class="font-bold text-amber-400">60</span> secondes pour noter 8 idées, une par case. L'objectif est la quantité, pas la qualité !</p>
+                                <div id="crazy8-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                    <!-- Inputs will be generated by JS -->
+                                </div>
+                                <div class="text-center space-x-4">
+                                    <button id="start-crazy8-btn" class="bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Démarrer !</button>
+                                    <button id="inspiration-btn" class="bg-slate-600 text-gray-200 font-bold py-2 px-6 rounded-lg hover:bg-slate-500 transition-colors">Besoin d'inspiration ?</button>
+                                </div>
+                                <div id="inspiration-keywords" class="mt-4 p-4 rounded-lg bg-gray-700/50 text-center hidden">
+                                    <p class="font-bold text-amber-300">Pistes de réflexion :</p>
+                                    <div class="flex flex-wrap justify-center gap-2 mt-2">
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Moins d'attente</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Plus de confort</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Information temps réel</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Gamification</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Sécurité</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Écologie</span>
+                                        <span class="bg-slate-600 text-sm px-2 py-1 rounded-full">Communauté</span>
+                                    </div>
+                                </div>
+                                <div id="crazy8-feedback" class="mt-4 p-4 rounded-lg bg-gray-700/50 text-center hidden"></div>
+                            </div>
+                            <div id="workshop-2" class="workshop-content">
+                                <h3 class="text-xl font-semibold text-gray-100 mb-2">Atelier de prototypage : Le bon outil au bon moment</h3>
+                                <p class="text-gray-400 mb-6">Vous devez tester une nouvelle application bancaire. À la première étape, vous voulez valider le parcours utilisateur global et les fonctionnalités clés. Quel type de prototype est le plus adapté ?</p>
+                                <div id="prototype-options" class="space-y-3">
+                                    <button class="prototype-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors" data-correct="false">Un prototype physique en LEGO.</button>
+                                    <button class="prototype-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors" data-correct="true">Un wireframe interactif (basse-fidélité) créé avec un outil comme Balsamiq ou Figma.</button>
+                                    <button class="prototype-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors" data-correct="false">Une version entièrement développée de l'application (MVP haute-fidélité).</button>
+                                </div>
+                                <div id="prototype-feedback" class="mt-6 p-4 rounded-lg hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Scenario -->
+                    <div id="application-tab-2" class="main-application-content">
+                         <div class="flex justify-center gap-4 mb-6 border-b border-slate-700 pb-4">
+                            <button class="scenario-select-btn active bg-slate-700 p-2 px-4 rounded-lg" data-scenario="brainstorm-animation">Scénario 1 : Animer un Brainstorming</button>
+                            <button class="scenario-select-btn bg-slate-700 p-2 px-4 rounded-lg" data-scenario="prototype-choice">Scénario 2 : Choisir un Prototype</button>
+                            <button class="scenario-select-btn bg-slate-700 p-2 px-4 rounded-lg" data-scenario="concept-pitch">Scénario 3 : Présenter un Concept</button>
+                        </div>
+                        <div id="scenario-container">
+                            <!-- Scenario will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Quiz -->
+                    <div id="application-tab-3" class="main-application-content">
+                        <div id="quiz-intro" class="text-center">
+                            <h3 class="text-xl font-semibold text-gray-100 mb-2">Test Final : Validez vos compétences</h3>
+                            <p class="mt-2 text-gray-400">Voyons si vous maîtrisez l'art d'animer un processus créatif de A à Z.</p>
+                            <button id="start-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Commencer le Test</button>
+                        </div>
+                        <div id="quiz-container" class="hidden">
+                            <div id="question-container" class="mb-6"><p id="question-text" class="text-xl font-semibold text-gray-100"></p></div>
+                            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                            <div id="feedback-container" class="mt-6 p-4 rounded-lg hidden">
+                                <p id="feedback-text" class="font-semibold"></p>
+                                <p id="feedback-explanation" class="mt-2 text-sm"></p>
+                            </div>
+                            <div class="mt-6 text-right"><button id="next-question-btn" class="bg-gray-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-500 transition-colors hidden">Question Suivante →</button></div>
+                        </div>
+                         <div id="quiz-end" class="text-center hidden">
+                            <h2 class="text-2xl font-bold text-green-400">🎉 Bravo ! Vous êtes un excellent facilitateur créatif !</h2>
+                            <p class="mt-2 text-gray-300">Vous avez toutes les clés pour transformer une idée en un projet réussi.</p>
+                            <button id="restart-quiz-btn" class="mt-6 bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Recommencer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-16 text-sm text-gray-500">
+            <p>Outil d'aide à la visualisation du parcours de certification.</p>
+        </footer>
+    </div>
+    
+    <!-- Back to Top Button -->
+    <button id="back-to-top-btn" class="hidden fixed bottom-8 right-8 bg-amber-500 text-slate-900 p-3 rounded-full shadow-lg hover:bg-amber-400 transition-opacity duration-300 z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- DATA ---
+            const pathwayData = [
+                { id: 1, code: "B1_M5_001", title: "Apprendre à générer des idées", icon: "🧠", description: "Le point de départ de toute innovation. Ce thème explore les fondements de l'idéation, la pensée divergente, et comment créer un environnement propice à la créativité sans auto-censure.", example: { title: "Exemple Concret 💡", details: "L'équipe de 3M encourage ses employés à consacrer 15% de leur temps à des projets personnels. C'est ainsi que le Post-it, une idée initialement jugée 'inutile', a vu le jour." }, resources: [ { title: "Article : Les grands principes de l'idéation", url: "https://www.klap.io/blog/ideation" } ] },
+                { id: 2, code: "B1_M5_002", title: "Design Thinking : Définir la problématique", icon: "🤔", description: "La phase d'empathie est cruciale. Elle consiste à se mettre à la place des utilisateurs pour comprendre leurs besoins réels, via des entretiens, des observations ou des personas, afin de définir un problème clair et centré sur l'humain.", example: { title: "Exemple Concret 💡", details: "Pour réinventer le caddie, une équipe d'IDEO a observé des personnes faire leurs courses. Ils ont compris que le vrai problème n'était pas le caddie lui-même, mais l'ensemble du parcours d'achat." }, resources: [ { title: "Guide : La carte d'empathie", url: "https://www.klap.io/blog/carte-empathie" } ] },
+                { id: 3, code: "B1_M5_003", title: "Design Thinking : La phase d’idéation", icon: "💡", description: "Une fois le problème défini, on génère un maximum de solutions. On utilise des techniques comme le brainstorming, le brainwriting ou le SCAMPER pour explorer un large éventail de possibilités. La quantité prime sur la qualité à ce stade.", example: { title: "Exemple Concret 💡", details: "Face au problème 'Comment transporter ses courses sans caddie ?', une session d'idéation pourrait générer des idées comme : des drones livreurs, des tapis roulants dans les rayons, une application de 'personal shopper'..." }, resources: [ { title: "Article : 10 techniques d'idéation", url: "https://www.oberlo.fr/blog/brainstorming-techniques" } ] },
+                { id: 4, code: "B1_M5_004", title: "Design Thinking : La phase de prototypage", icon: "🛠️", description: "Le prototypage transforme les idées abstraites en quelque chose de tangible. L'objectif est de créer rapidement et à bas coût des versions simplifiées (dessin, maquette en carton, wireframe) pour pouvoir les tester.", example: { title: "Exemple Concret 💡", details: "Pour l'idée de l'app de 'personal shopper', l'équipe crée un prototype en papier. Chaque feuille représente un écran, permettant de simuler le parcours de commande sans écrire une seule ligne de code." }, resources: [ { title: "Guide : Le prototypage, de la basse à la haute fidélité", url: "https://www.ux-republic.com/publication/le-prototypage-de-basse-a-haute-fidelite/" } ] },
+                { id: 5, code: "B1_M5_005", title: "Design Thinking : La phase de test", icon: "🧪", description: "Cette phase consiste à mettre les prototypes entre les mains des utilisateurs pour recueillir leurs retours. L'objectif n'est pas de défendre son idée, mais d'observer et d'apprendre pour identifier ce qui fonctionne et ce qui doit être amélioré.", example: { title: "Exemple Concret 💡", details: "En testant le prototype papier, l'équipe observe que les utilisateurs ne comprennent pas une icône. C'est un apprentissage précieux qui ne leur a rien coûté et qui évitera une erreur sur le produit final." }, resources: [ { title: "Article : Comment mener un test utilisateur efficace ?", url: "https://www.ferpection.com/fr/blog/guide-test-utilisateur/" } ] },
+                { id: 6, code: "B1_M5_006", title: "Design Thinking : La phase d'itération", icon: "🔄", description: "L'itération est la boucle d'amélioration continue. En se basant sur les retours des tests, on ajuste le prototype et on le re-teste. Ce cycle 'Construire-Tester-Apprendre' est répété jusqu'à l'obtention d'une solution validée.", example: { title: "Exemple Concret 💡", details: "Après le premier test, l'équipe remplace l'icône incomprise sur son prototype papier et relance une session de test le lendemain. Ils ont amélioré leur produit en moins de 24 heures." }, resources: [ { title: "Article : Le processus itératif en Design", url: "https://www.usabilis.com/processus-iteratif/" } ] },
+                { id: 7, code: "B1_M5_007", title: "Animer un atelier de brainstorming", icon: "🗣️", description: "La réussite d'un brainstorming dépend de son animation. Le facilitateur doit poser un cadre clair (règles, objectif), stimuler la créativité, gérer la dynamique de groupe pour que chacun s'exprime, et s'assurer que la session reste productive et positive.", example: { title: "Exemple Concret 💡", details: "Un animateur remarque qu'une personne domine la conversation. Il introduit une nouvelle règle : 'chacun écrit 3 idées sur des post-it', pour rééquilibrer la prise de parole et inclure les plus introvertis." }, resources: [ { title: "Guide : Animer un atelier de créativité", url: "https://www.manager-go.com/efficacite-professionnelle/animer-reunion-de-creativite.htm" } ] },
+                { id: 8, code: "B1_M5_008", title: "Préparer et présenter un dossier de conception", icon: "📄", description: "La dernière étape est de communiquer la solution validée aux décideurs. Un bon dossier de conception ne se contente pas de montrer des maquettes. Il raconte une histoire (storytelling) : il part du problème utilisateur, explique le processus, présente la solution et prouve sa pertinence avec les données des tests.", example: { title: "Exemple Concret 💡", details: "Pour convaincre la direction, l'équipe présente son dossier en incluant une vidéo de 2 minutes montrant les réactions positives des utilisateurs lors des tests du prototype. L'impact est bien plus fort qu'un simple slide." }, resources: [ { title: "Guide : Comment pitcher une idée de projet ?", url: "https://www.welcometothejungle.com/fr/articles/pitcher-idee-projet" } ] }
+            ];
+            const quizData = [
+                { question: "Quelle est la règle d'or d'une séance de brainstorming efficace ?", options: ["Ne proposer que des idées réalistes", "Critiquer les idées des autres pour les améliorer", "Viser la quantité d'idées plutôt que la qualité", "Parler chacun son tour"], correct: 2, explanation: "Correct ! Le but du brainstorming est de générer un maximum d'options (divergence). Le tri et la critique viennent dans un second temps." },
+                { question: "À quoi sert principalement un prototype basse-fidélité (ex: en papier) ?", options: ["À tester l'esthétique finale du produit", "À valider un concept et un parcours utilisateur rapidement", "À le vendre à des premiers clients", "À vérifier la robustesse technique"], correct: 1, explanation: "Exactement. Un prototype basse-fidélité est parfait pour tester la logique et la compréhension d'une solution à moindre coût, avant d'investir du temps dans le design ou le code." },
+                { question: "Le processus 'Prototyper -> Tester -> Apprendre -> Répéter' s'appelle...", options: ["L'idéation", "L'empathie", "L'itération", "La définition"], correct: 2, explanation: "C'est la définition même de l'itération : une boucle d'amélioration continue basée sur les retours utilisateurs." },
+                { question: "Lors d'un test utilisateur, votre rôle principal est de...", options: ["Convaincre l'utilisateur que votre idée est bonne", "Expliquer en détail comment fonctionne le prototype", "Observer en silence et poser des questions ouvertes", "Prendre des notes uniquement sur ce que l'utilisateur aime"], correct: 2, explanation: "Le but est d'apprendre de l'utilisateur. Il faut donc le laisser explorer et poser des questions neutres comme 'À quoi vous attendez-vous si vous cliquez ici ?' pour comprendre son raisonnement." },
+                { question: "Quelle est la première étape du Design Thinking ?", options: ["L'idéation", "Le prototypage", "L'empathie", "Le test"], correct: 2, explanation: "Tout processus de Design Thinking commence par une compréhension profonde des utilisateurs et de leurs besoins, ce qui est le cœur de la phase d'empathie." }
+            ];
+            const scenarioData = {
+                'brainstorm-animation': {
+                    title: "Scénario 1 : Animer un Brainstorming",
+                    description: "Vous animez un brainstorming. Une personne très extravertie monopolise la parole et critique subtilement les idées des autres, ce qui intimide les participants plus réservés.",
+                    problems: [
+                        "<b>Option A :</b> Laisser faire. Les meilleures idées viennent souvent des personnes les plus confiantes.",
+                        "<b>Option B :</b> Intervenir en douceur en utilisant une technique de tour de table ou en demandant aux participants d'écrire leurs idées sur des post-it avant de les partager."
+                    ],
+                    justifications: [
+                        { text: "C'est plus simple de ne rien faire et de laisser la dynamique de groupe s'installer.", strength: 'weak' },
+                        { text: "Un bon facilitateur doit garantir un environnement sûr où tout le monde peut s'exprimer. Changer de technique permet de rééquilibrer la parole sans pointer quelqu'un du doigt.", strength: 'strong' },
+                        { text: "Il faut recadrer fermement la personne qui parle trop devant tout le monde.", strength: 'weak' },
+                        { text: "La priorité est de maximiser la diversité des idées. L'option B permet de recueillir les pensées des personnes introverties, qui sont souvent très précieuses.", strength: 'strong' }
+                    ],
+                    feedback: "Un brainstorming réussi dépend de la sécurité psychologique du groupe. Le rôle du facilitateur est crucial. L'option B est la meilleure approche car elle est inclusive et permet de recentrer le groupe sur l'objectif de divergence sans créer de conflit direct. Une bonne animation maximise la créativité collective."
+                },
+                'prototype-choice': {
+                    title: "Scénario 2 : Choisir un Prototype",
+                    description: "Votre équipe a deux idées pour une nouvelle fonctionnalité. Vous avez un budget et du temps pour tester une seule des deux idées avec un prototype interactif haute-fidélité.",
+                    problems: [
+                        "<b>Option A :</b> L'équipe choisit l'idée qui semble la plus 'cool' et la plus innovante, même si elle est complexe à réaliser.",
+                        "<b>Option B :</b> L'équipe choisit l'idée qui résout le problème le plus important identifié lors de la phase d'empathie, même si elle semble moins 'spectaculaire'."
+                    ],
+                    justifications: [
+                        { text: "Il faut toujours choisir l'idée la plus innovante pour se démarquer.", strength: 'weak' },
+                        { text: "La priorité du Design Thinking est de résoudre un problème utilisateur réel. Le choix du prototype à tester doit être guidé par l'impact potentiel pour l'utilisateur, pas par la séduction de l'idée.", strength: 'strong' },
+                        { text: "L'idée la plus complexe est un meilleur défi pour l'équipe de développement.", strength: 'weak' },
+                        { text: "Tester l'idée qui répond au besoin le plus fort maximise les chances d'obtenir des apprentissages pertinents et de créer de la valeur.", strength: 'strong' }
+                    ],
+                    feedback: "Le prototypage et les tests sont des outils pour réduire l'incertitude et valider des hypothèses. Il est donc plus stratégique de tester l'hypothèse qui a le plus de valeur pour l'utilisateur (Option B). Choisir une idée uniquement parce qu'elle est 'cool' (Option A) est un biais courant qui peut mener à développer des fonctionnalités que personne n'utilisera."
+                },
+                'concept-pitch': {
+                    title: "Scénario 3 : Présenter un Concept",
+                    description: "Vous devez présenter le concept final de votre projet à un commanditaire qui est très orienté 'chiffres' et sceptique face aux approches créatives.",
+                    problems: [
+                        "<b>Option A :</b> Faire une présentation axée sur tout le processus créatif, les ateliers de brainstorming, les post-it et les émotions des utilisateurs.",
+                        "<b>Option B :</b> Faire une présentation qui commence par le problème utilisateur (le 'Pourquoi'), présente la solution, et se concentre sur les résultats des tests et l'impact business potentiel (ROI, satisfaction client...)."
+                    ],
+                    justifications: [
+                        { text: "Il est important que le commanditaire voie tout le travail créatif qui a été fait.", strength: 'weak' },
+                        { text: "Il faut adapter sa communication à son audience. Un décideur orienté chiffres sera convaincu par des données, des résultats et un impact mesurable.", strength: 'strong' },
+                        { text: "Le Design Thinking est une méthode puissante, il faut l'expliquer en détail.", strength: 'weak' },
+                        { text: "Le storytelling est clé : on raconte l'histoire du problème client et on montre comment notre solution le résout, en le prouvant avec des données issues des tests. C'est le moyen le plus efficace de justifier l'investissement.", strength: 'strong' }
+                    ],
+                    feedback: "Savoir communiquer une idée est aussi important que l'idée elle-même. L'erreur est de se concentrer sur son propre processus (Option A) plutôt que sur ce qui intéresse l'audience. Pour convaincre un décideur, il faut parler son langage : problème, solution, preuves (tests) et bénéfices (impact business). L'option B est la plus stratégique et la plus persuasive."
+                }
+            };
+
+            // --- INITIALIZATION ---
+            function init() {
+                setupPathway();
+                setupApplicationTabs();
+                setupWorkshops();
+                setupScenarios();
+                setupQuiz();
+                setupBackToTopButton();
+            }
+
+            // --- PATHWAY LOGIC ---
+            function setupPathway() {
+                const pathwayContainer = document.getElementById('pathway-container');
+                const detailsContainer = document.getElementById('details-container');
+                pathwayContainer.innerHTML = '';
+                detailsContainer.innerHTML = '';
+                pathwayData.forEach(item => {
+                    const pathwayItem = document.createElement('div');
+                    pathwayItem.className = 'pathway-item cursor-pointer bg-slate-800 p-6 rounded-lg shadow-md hover:shadow-xl border-b-4 border-slate-700 hover:border-amber-500';
+                    pathwayItem.dataset.id = item.id;
+                    pathwayItem.innerHTML = `<div class="flex items-start"><div class="text-3xl mr-4">${item.icon}</div><div><p class="text-xs font-mono text-amber-400">${item.code}</p><h3 class="font-bold text-lg text-gray-100 -mt-1">${item.title}</h3></div></div>`;
+                    pathwayContainer.appendChild(pathwayItem);
+                    const detailsSection = document.createElement('div');
+                    detailsSection.id = `details-${item.id}`;
+                    detailsSection.className = 'details-section bg-slate-800/50 p-8 rounded-lg shadow-lg border-amber-500';
+                    let resourcesHTML = '';
+                    if (item.resources && item.resources.length > 0) {
+                        resourcesHTML += `<div class="mt-6 pt-4 border-t border-slate-700"><h4 class="font-bold text-amber-300 mb-2">Pour aller plus loin 📚</h4><ul class="space-y-2">`;
+                        item.resources.forEach(resource => {
+                            resourcesHTML += `<li><a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-amber-400 transition-colors underline">${resource.title}</a></li>`;
+                        });
+                        resourcesHTML += `</ul></div>`;
+                    }
+                    detailsSection.innerHTML = `<div class="flex items-start"><div class="text-5xl mr-6">${item.icon}</div><div><p class="text-sm font-mono text-amber-400">${item.code}</p><h3 class="font-bold text-2xl text-gray-100 -mt-1">${item.title}</h3><p class="mt-2 text-gray-400">${item.description}</p></div></div><blockquote class="mt-6 p-4 bg-gray-700/50 border-l-4 border-amber-400 rounded-r-lg"><p class="font-bold text-amber-300">${item.example.title}</p><p class="mt-1 text-gray-300 italic">${item.example.details}</p></blockquote>${resourcesHTML}`;
+                    detailsContainer.appendChild(detailsSection);
+                });
+                document.querySelectorAll('.pathway-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const targetId = this.dataset.id;
+                        const targetDetails = document.getElementById(`details-${targetId}`);
+                        const wasActive = this.classList.contains('active');
+                        document.querySelectorAll('.pathway-item').forEach(i => i.classList.remove('active', 'border-amber-500'));
+                        document.querySelectorAll('.details-section').forEach(s => s.classList.remove('show'));
+                        if (!wasActive) {
+                            this.classList.add('active', 'border-amber-500');
+                            targetDetails.classList.add('show');
+                            // Scroll to the details section
+                            targetDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                });
+            }
+
+            // --- TABS LOGIC ---
+            function setupApplicationTabs() {
+                const mainTabs = document.querySelectorAll('.main-application-tab');
+                const mainContents = document.querySelectorAll('.main-application-content');
+                mainTabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        mainTabs.forEach(t => {
+                            t.classList.remove('active', 'border-amber-500', 'text-gray-300');
+                            t.classList.add('border-transparent', 'text-gray-400');
+                        });
+                        tab.classList.add('active', 'border-amber-500', 'text-gray-300');
+                        tab.classList.remove('border-transparent', 'text-gray-400');
+                        mainContents.forEach(content => content.classList.remove('active'));
+                        document.getElementById(tab.dataset.tab).classList.add('active');
+                    });
+                });
+            }
+            
+            function setupWorkshops() {
+                const workshopTabs = document.querySelectorAll('.workshop-tab');
+                const workshopContents = document.querySelectorAll('.workshop-content');
+                workshopTabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        workshopTabs.forEach(t => {
+                            t.classList.remove('active', 'border-amber-500', 'text-gray-300');
+                            t.classList.add('border-transparent', 'text-gray-400');
+                        });
+                        tab.classList.add('active', 'border-amber-500', 'text-gray-300');
+                        tab.classList.remove('border-transparent', 'text-gray-400');
+                        workshopContents.forEach(content => content.classList.remove('active'));
+                        document.getElementById(tab.dataset.tab).classList.add('active');
+                    });
+                });
+
+                // Crazy 8s Logic
+                const startCrazy8Btn = document.getElementById('start-crazy8-btn');
+                const crazy8Grid = document.getElementById('crazy8-grid');
+                const crazy8TimerEl = document.getElementById('crazy8-timer');
+                const crazy8Feedback = document.getElementById('crazy8-feedback');
+                const inspirationBtn = document.getElementById('inspiration-btn');
+                const inspirationKeywords = document.getElementById('inspiration-keywords');
+                let timerInterval;
+
+                for(let i=0; i<8; i++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.placeholder = `Idée ${i+1}`;
+                    input.className = 'crazy8-input bg-slate-700 border-slate-600 rounded-md shadow-sm text-gray-200 p-2';
+                    crazy8Grid.appendChild(input);
+                }
+
+                inspirationBtn.addEventListener('click', () => {
+                    inspirationKeywords.classList.toggle('hidden');
+                });
+
+                startCrazy8Btn.addEventListener('click', () => {
+                    startCrazy8Btn.disabled = true;
+                    inspirationBtn.disabled = true;
+                    let timeLeft = 60;
+                    crazy8TimerEl.textContent = timeLeft;
+
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        crazy8TimerEl.textContent = timeLeft;
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            document.querySelectorAll('.crazy8-input').forEach(input => input.disabled = true);
+                            startCrazy8Btn.classList.add('hidden');
+                            inspirationBtn.classList.add('hidden');
+                            crazy8Feedback.classList.remove('hidden');
+                            crazy8Feedback.textContent = "Temps écoulé ! L'important est d'avoir généré des idées rapidement, même si elles ne sont pas parfaites.";
+                        }
+                    }, 1000);
+                });
+
+                // Prototype Choice Logic
+                const prototypeOptions = document.querySelectorAll('.prototype-option');
+                const prototypeFeedback = document.getElementById('prototype-feedback');
+                prototypeOptions.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const isCorrect = option.dataset.correct === 'true';
+                        if (isCorrect) {
+                            prototypeFeedback.className = 'mt-6 p-4 rounded-lg bg-green-900/50 text-green-300';
+                            prototypeFeedback.innerHTML = "<p class='font-bold'>✅ Très bon choix !</p><p>Un wireframe interactif est idéal à ce stade. Il est rapide à créer, peu coûteux, et permet de valider le parcours et les fonctionnalités principales sans se perdre dans des détails esthétiques.</p>";
+                        } else {
+                            prototypeFeedback.className = 'mt-6 p-4 rounded-lg bg-red-900/50 text-red-300';
+                            prototypeFeedback.innerHTML = "<p class='font-bold'>❌ Pas tout à fait.</p><p>Un prototype physique n'est pas adapté pour une app, et une version entièrement développée est trop coûteuse et longue à produire pour un premier test de concept. Il faut choisir l'outil qui permet d'apprendre le plus, le plus vite possible.</p>";
+                        }
+                        prototypeFeedback.classList.remove('hidden');
+                        prototypeOptions.forEach(btn => btn.disabled = true);
+                    });
+                });
+            }
+
+             // --- SCENARIO LOGIC ---
+            function setupScenarios() {
+                const scenarioContainer = document.getElementById('scenario-container');
+                const scenarioSelectBtns = document.querySelectorAll('.scenario-select-btn');
+
+                function loadScenario(scenarioKey) {
+                    const data = scenarioData[scenarioKey];
+                    let problemsHTML = data.problems.map(p => `<li>${p}</li>`).join('');
+                    let justificationsHTML = data.justifications.map((j, index) => `<option value="${index}">${j.text}</option>`).join('');
+
+                    scenarioContainer.innerHTML = `
+                        <h3 class="text-xl font-semibold text-gray-100 mb-2">${data.title}</h3>
+                        <p class="text-gray-400 mb-4">${data.description}</p>
+                        <ul class="list-disc list-inside text-gray-400 mb-6 space-y-2">${problemsHTML}</ul>
+                        <div class="mb-4">
+                            <label class="block text-lg font-medium text-gray-200 mb-2">Quelle option choisissez-vous ?</label>
+                            <div class="flex gap-6">
+                                <label class="flex items-center"><input type="radio" name="scenario-choice-${scenarioKey}" value="A" class="h-4 w-4 text-amber-600 bg-gray-700 border-gray-600 focus:ring-amber-500"> <span class="ml-2">Option A</span></label>
+                                <label class="flex items-center"><input type="radio" name="scenario-choice-${scenarioKey}" value="B" class="h-4 w-4 text-amber-600 bg-gray-700 border-gray-600 focus:ring-amber-500"> <span class="ml-2">Option B</span></label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="scenario-justification-${scenarioKey}" class="block text-lg font-medium text-gray-200 mb-2">Justifiez votre décision :</label>
+                            <select id="scenario-justification-${scenarioKey}" class="w-full bg-slate-700 border-slate-600 rounded-md shadow-sm text-gray-200 p-2">
+                                <option value="">-- Choisissez une justification --</option>
+                                ${justificationsHTML}
+                            </select>
+                        </div>
+                        <div class="text-right mt-6"><button id="submit-scenario-btn-${scenarioKey}" class="bg-amber-500 text-slate-900 font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition-colors">Valider ma décision</button></div>
+                        <div id="scenario-feedback-${scenarioKey}" class="mt-6 p-4 rounded-r-lg hidden"></div>
+                    `;
+
+                    document.getElementById(`submit-scenario-btn-${scenarioKey}`).addEventListener('click', () => {
+                        const justificationSelect = document.getElementById(`scenario-justification-${scenarioKey}`);
+                        const selectedIndex = justificationSelect.value;
+                        const feedbackEl = document.getElementById(`scenario-feedback-${scenarioKey}`);
+                        
+                        if (selectedIndex === "") {
+                            feedbackEl.className = 'mt-6 p-4 rounded-r-lg bg-yellow-900/50 border-l-4 border-yellow-400';
+                            feedbackEl.innerHTML = '<p class="font-bold text-yellow-300">Veuillez choisir une justification.</p>';
+                            feedbackEl.classList.remove('hidden');
+                            return;
+                        }
+
+                        const selectedJustification = data.justifications[selectedIndex];
+                        
+                        if (selectedJustification.strength === 'strong') {
+                            feedbackEl.className = 'mt-6 p-4 rounded-r-lg bg-green-900/50 border-l-4 border-green-400';
+                            feedbackEl.innerHTML = `<p class="font-bold text-green-300">Argument Solide !</p><p class="mt-2 text-gray-400">${data.feedback}</p>`;
+                        } else {
+                            feedbackEl.className = 'mt-6 p-4 rounded-r-lg bg-red-900/50 border-l-4 border-red-400';
+                            feedbackEl.innerHTML = `<p class="font-bold text-red-300">Argument Faible.</p><p class="mt-2 text-gray-400">Cette justification est basée sur une opinion ou manque de données. Un bon argument est toujours chiffré et aligné sur la stratégie.</p><hr class="my-2 border-slate-600"><p class="font-bold text-amber-300 mt-2">Pistes de réflexion</p><p class="mt-2 text-gray-400">${data.feedback}</p>`;
+                        }
+                        feedbackEl.classList.remove('hidden');
+                    });
+                }
+
+                scenarioSelectBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        scenarioSelectBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        loadScenario(btn.dataset.scenario);
+                    });
+                });
+                loadScenario('brainstorm-animation');
+            }
+
+
+            // --- QUIZ LOGIC ---
+            function setupQuiz() {
+                const startBtn = document.getElementById('start-quiz-btn');
+                const quizIntro = document.getElementById('quiz-intro');
+                const quizContainer = document.getElementById('quiz-container');
+                const quizEnd = document.getElementById('quiz-end');
+                const restartBtn = document.getElementById('restart-quiz-btn');
+                const nextBtn = document.getElementById('next-question-btn');
+                let currentQuestionIndex = 0;
+                let answered = false;
+
+                function startQuiz() {
+                    currentQuestionIndex = 0;
+                    quizIntro.classList.add('hidden');
+                    quizEnd.classList.add('hidden');
+                    quizContainer.classList.remove('hidden');
+                    nextBtn.classList.add('hidden');
+                    document.getElementById('feedback-container').classList.add('hidden');
+                    displayQuestion();
+                }
+
+                function displayQuestion() {
+                    answered = false;
+                    const question = quizData[currentQuestionIndex];
+                    document.getElementById('question-text').textContent = `Question ${currentQuestionIndex + 1}/${quizData.length}: ${question.question}`;
+                    const optionsContainer = document.getElementById('options-container');
+                    optionsContainer.innerHTML = '';
+                    document.getElementById('feedback-container').classList.add('hidden');
+                    nextBtn.classList.add('hidden');
+                    question.options.forEach((option, index) => {
+                        const button = document.createElement('button');
+                        button.textContent = option;
+                        button.dataset.index = index;
+                        button.className = "quiz-option w-full p-4 bg-slate-700 rounded-lg text-left hover:bg-slate-600 transition-colors";
+                        button.addEventListener('click', handleOptionClick);
+                        optionsContainer.appendChild(button);
+                    });
+                }
+
+                function handleOptionClick(e) {
+                    if (answered) return;
+                    answered = true;
+                    const selectedIndex = parseInt(e.target.dataset.index);
+                    const question = quizData[currentQuestionIndex];
+                    const allOptions = document.querySelectorAll('.quiz-option');
+                    const feedbackContainer = document.getElementById('feedback-container');
+                    const feedbackText = document.getElementById('feedback-text');
+                    const feedbackExplanation = document.getElementById('feedback-explanation');
+                    allOptions.forEach(btn => btn.disabled = true);
+                    if (selectedIndex === question.correct) {
+                        e.target.classList.add('correct');
+                        feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-green-900/50';
+                        feedbackText.textContent = "✅ Bonne réponse !";
+                        feedbackExplanation.textContent = question.explanation;
+                        nextBtn.classList.remove('hidden');
+                    } else {
+                        e.target.classList.add('incorrect');
+                        feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-red-900/50 shake';
+                        feedbackText.textContent = "❌ Incorrect.";
+                        feedbackExplanation.textContent = question.explanation;
+                        nextBtn.classList.remove('hidden');
+                    }
+                    feedbackContainer.classList.remove('hidden');
+                }
+
+                function nextQuestion() {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < quizData.length) {
+                        displayQuestion();
+                    } else {
+                        quizContainer.classList.add('hidden');
+                        quizEnd.classList.remove('hidden');
+                    }
+                }
+                
+                startBtn.addEventListener('click', startQuiz);
+                nextBtn.addEventListener('click', nextQuestion);
+                restartBtn.addEventListener('click', startQuiz);
+            }
+
+            // --- BACK TO TOP BUTTON LOGIC ---
+            function setupBackToTopButton() {
+                const backToTopBtn = document.getElementById('back-to-top-btn');
+
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 300) {
+                        backToTopBtn.classList.remove('hidden');
+                    } else {
+                        backToTopBtn.classList.add('hidden');
+                    }
+                });
+
+                backToTopBtn.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            // --- RUN ---
+            init();
+        });
+    </script>
+</body>
+</html>
